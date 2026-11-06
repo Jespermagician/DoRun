@@ -7,6 +7,7 @@ from django.contrib.auth import logout
 from django.http import JsonResponse
 import array
 from django.db import connection
+from django.db.models import Max
 
 
 # Create your models here.
@@ -14,13 +15,13 @@ class Users(models.Model):
     iduser = models.IntegerField(primary_key=True, null=False)
     firstname = models.TextField(null=False)
     lastname = models.TextField(null=False)
-    email = models.EmailField(unique=False, null=False)
-    password_hash = models.BinaryField(null=False)
-    salt = models.BinaryField(null=False)
+    email = models.EmailField(max_length=320, unique=True, null=False)
+    password_hash = models.BinaryField(null=True, blank=True) # There was a reason why it was different before but i got forgot. I will change it and later adapt (this comment should stay)
+    salt = models.BinaryField(null=True, blank=True)
     createdat = models.DateTimeField(auto_now_add=True, null=False)
     roleid = models.IntegerField(null=False)
-    kilometers = models.IntegerField(null=False)
-    verified = models.BooleanField()
+    kilometers = models.IntegerField(null=False, default=0)
+    verified = models.BooleanField(default=False)
     logintrys = models.IntegerField(default=0)
     
     def RegisterUser(first_name,last_name,email,password):
@@ -33,35 +34,37 @@ class Users(models.Model):
         
         #1. Set UserID
         #Check if email already exists
-        double = False
-        UserID = None
-        try:
-            CheckForDoubleUser = Users.objects.raw("Select * From api_users Where email = "+ "'" + email + "'")
-            for p in CheckForDoubleUser:
-                double = True
-        except:
-            double = False
-        print("double " + str(double))
-        try:
-            if (double == False):
-                #Get current highest iduser
-                query = "Select iduser From api_users Where iduser = (Select Max(iduser) From api_users)"
-                user = Users.objects.raw(query)
 
-                #Chech if the new user is the first then id = 1 else max id + 1
-                test = False
-                for p in user:
-                    test = True
-                    if (p.iduser != None):
-                        UserID = p.iduser
-                        UserID = UserID + 1
-                    elif (p.iduser == None):
-                        UserID = 1
-                print("test " + str(test))
-                
-        except:
-            print("Unexpected error ocurred!")
-        
+        double = Users.objects.filter(email=email).exists()
+        UserID = None
+
+        print("double " + str(double))
+        # try:
+        #     if (double == False):
+        #         #Get current highest iduser
+        #         query = "Select iduser From api_users Where iduser = (Select Max(iduser) From api_users)"
+        #         user = Users.objects.raw(query)
+        #
+        #         #Chech if the new user is the first then id = 1 else max id + 1
+        #         test = False
+        #         for p in user:
+        #             test = True
+        #             if (p.iduser != None):
+        #                 UserID = p.iduser
+        #                 UserID = UserID + 1
+        #             elif (p.iduser == None):
+        #                 UserID = 1
+        #         print("test " + str(test))
+        #
+        # except:
+        #     print("Unexpected error ocurred!")
+        #
+
+        if not double:
+            max_id = Users.objects.aggregate(Max("iduser"))["iduser__max"]
+            UserID = 1 if max_id is None else max_id + 1
+        # Result: UserID is None when the email already exists, otherwise the next id. This preserves the old control flow.
+
         #2. Password hashing
         if (password != None):
             Password_hash, Salt = pwd.PasswordHashing(password)
@@ -175,7 +178,7 @@ class donationrecord(models.Model):
     street = models.TextField(null=False)
     housenr = models.TextField(null=False)
     postcode = models.TextField(null=False)
-    donation = models.FloatField(null=True)
+    donation = models.DecimalField(max_digits=10, decimal_places=2, null=True)
     fixedamount = models.BooleanField(null=True)
     createdat = models.DateTimeField(auto_now_add=True, null=False)
     verified = models.BooleanField(null=True)
@@ -304,8 +307,8 @@ class donationrecord(models.Model):
         return data
     # end def
             
-def roles():
-    roleid = models.IntegerField(primary_key=True,null=False)
+class Roles(models.Model):
+    roleid = models.IntegerField(primary_key=True, null=False)
     rolename = models.TextField(null=False)
 
 
