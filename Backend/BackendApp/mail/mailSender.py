@@ -3,6 +3,7 @@ from django.shortcuts import get_object_or_404
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 import pandas as pd
+from pathlib import Path
 from . import views
 from BackendApp import settings as set
 from django.http import HttpResponse
@@ -21,7 +22,8 @@ class getServerData:
     smtp_port: int
 
     def __init__(self):
-        _getData = pd.read_json(f"{views.BASE_DIR}\\Backend\\CustomData\\MailConfig.json", typ="series")
+        config_path = Path(views.BASE_DIR) / "Backend" / "CustomData" / "MailConfig.json"
+        _getData = pd.read_json(config_path, typ="series")
         set.logger.print(_getData)
         # The attribute names in _getData must match those in the JSON file
         self.sender_email = _getData.sender_email
