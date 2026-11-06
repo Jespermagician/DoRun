@@ -1,0 +1,14 @@
+services:
+  backend:
+    command: gunicorn BackendApp.wsgi:application --bind 0.0.0.0:8000
+    environment:
+      DEBUG: "0"
+      CSRF_COOKIE_SECURE: "1"
+      CSRF_COOKIE_SAMESITE: "None"
+
+  frontend:
+    build:
+      args:
+        REACT_APP_BACKEND_URL: ""
+    ports:
+      - "80:80"

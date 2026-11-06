@@ -1,0 +1,24 @@
+services:
+  db:
+    ports:
+      - "5432:5432"
+
+  backend:
+    command: python manage.py runserver 0.0.0.0:8000
+    volumes:
+      - ./Backend:/app/Backend
+    ports:
+      - "8000:8000"
+
+  frontend:
+    build:
+      target: dev
+    command: npm start
+    environment:
+      REACT_APP_BACKEND_URL: "http://127.0.0.1:8000"
+      WATCHPACK_POLLING: "true"
+    volumes:
+      - ./Frontend/frontend/src:/app/src
+      - ./Frontend/frontend/public:/app/public
+    ports:
+      - "3000:3000"
