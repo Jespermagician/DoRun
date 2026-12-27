@@ -1,8 +1,11 @@
 import { render, screen } from '@testing-library/react';
 import App from './App';
 
-test('renders learn react link', () => {
+test('renders the login page at the root route', () => {
   render(<App />);
-  const linkElement = screen.getByText(/learn react/i);
-  expect(linkElement).toBeInTheDocument();
+
+  expect(
+    screen.getByRole('heading', { name: /anmelden/i })
+  ).toBeInTheDocument();
+  expect(screen.getByLabelText(/e-mail-adresse/i)).toBeInTheDocument();
 });
