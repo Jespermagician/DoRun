@@ -1,0 +1,57 @@
+version: 2
+updates:
+  - package-ecosystem: pip
+    directory: /Backend
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: "build(deps)"
+    groups:
+      python-minor-patch:
+        update-types:
+          - minor
+          - patch
+
+  - package-ecosystem: npm
+    directory: /Frontend/frontend
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: "build(deps)"
+    groups:
+      npm-minor-patch:
+        update-types:
+          - minor
+          - patch
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: "ci"
+    groups:
+      actions:
+        patterns:
+          - "*"
+
+  - package-ecosystem: docker-compose
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: "build(docker)"
+
+  - package-ecosystem: docker
+    directory: /Backend
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: "build(docker)"
+
+  - package-ecosystem: docker
+    directory: /Frontend/frontend
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: "build(docker)"
