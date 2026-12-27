@@ -1,0 +1,10 @@
+.git
+.venv
+.Installer
+**/__pycache__
+**/*.pyc
+Frontend
+staticfiles
+.env
+Backend/CustomData/MailConfig.json
+*.pem

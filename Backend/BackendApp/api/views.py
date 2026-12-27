@@ -13,6 +13,7 @@ from django.db import connection
 from django.contrib import messages
 from django.views.decorators.csrf import csrf_exempt, ensure_csrf_cookie, csrf_protect
 from django.middleware.csrf import get_token
+from django.conf import settings
 
 
 #Rest
@@ -60,7 +61,13 @@ def register(request):
             return JsonResponse(data={}, status=400)
         
         
-        mail_handle.sendUserVerifyMail(request=request, UserID=int(NewUser.iduser), frontendDomain=domain)
+        try:
+            mail_handle.sendUserVerifyMail(request=request, UserID=int(NewUser.iduser), frontendDomain=domain)
+        except Exception as e:
+            if settings.DEBUG:
+                print(f"Registration mail not sent (DEBUG): {e}")
+            else:
+                raise
         # except : 
         # #Bei Fehler return error an Frontend
         #     print("Error occured: ")
@@ -135,6 +142,7 @@ def cust_login(request):
             User_Data = {
                 "userid": userid,
                 "UserIsAuth": user.verified,
+                "MustChangePassword": user.must_change_password,
                 "message": message,
                 "Role": user.roleid,
             }
@@ -191,7 +199,12 @@ def resetUserPasswort(request):
         user = Users.objects.all().get(iduser=iduser)
         if pwd.CheckPassword(EnteredPwd=oldPwd_entry, salt=user.salt, password=user.password_hash) == False:
             return JsonResponse(status=401, data={"message":"Das alte Passwort ist falsch!"})
-        Status, Message = Users.SetJustPasswordWith_iduser(iduser, newPwd)
+        if newPwd == oldPwd_entry:
+            return JsonResponse(status=400, data={"message":"Das neue Passwort muss sich vom alten unterscheiden!"})
+        Status, Message = pwd.SetJustPasswordWith_iduser(iduser, newPwd)
+        if Status == 200:
+            user.must_change_password = False
+            user.save(update_fields=["must_change_password"])
     except:
         Status = 401
         Message = "Error, cant change password!"
@@ -393,17 +406,17 @@ def DelUser(request):
         return JsonResponse({"error": "Invalid JSON"}, status=400)
     
     # Über die Liste in der JSON-Datenstruktur iterieren
+    deleted = 0
     for entry in data:
         iduser = entry.get("Userid")
         email = entry.get("email")
 
-        if (iduser == None):
-            iduser = Users.objects.raw("Select iduser From api_users Where email = %s",[email])    
+        if iduser is not None:
+            deleted += Users.objects.filter(iduser=iduser).delete()[0]
+        elif email is not None:
+            deleted += Users.objects.filter(email=email).delete()[0]
 
-            if (iduser != None):
-                # raw funktioniert scheinbar nur für select statements
-                Users.objects.raw("Delete From api_users Where iduser = %s", [iduser])
-        
+    return JsonResponse({"message": f"Deleted {deleted} user(s)"}, status=200)
 @csrf_protect
 def DelDonoRec(request):
     #Lege Return Werte fest

@@ -13,12 +13,16 @@ const UserSettings = () => {
   const [nwdPwd2, setNewPwd2] = useState("");
   const [message, setMessage] = useState(""); // State for the message
   const [message_success, setMessage_sucess] = useState(""); // State for the message
+  const [mustChangePassword, setMustChangePassword] = useState(false);
   const navigate = useNavigate();
   
 
   useEffect(() => {
     const userid = localStorage.getItem("DoRunUserid");
     setUserid(userid);
+    setMustChangePassword(
+      localStorage.getItem("DoRunMustChangePassword") === "true"
+    );
   }, []);
 
   const handleHome = () => {
@@ -85,7 +89,11 @@ const UserSettings = () => {
         setNewPwd("");
         setNewPwd2("");
         setOldPwd("");
+        localStorage.removeItem("DoRunMustChangePassword");
+        setMustChangePassword(false);
         setMessage_sucess("Passwort erfolgreich geändert!");
+        const role = localStorage.getItem("DoRunRole");
+        navigate(role === "1" || role === "2" ? "/admin" : "/home");
       }
   }
   
@@ -95,13 +103,22 @@ const UserSettings = () => {
   return (
     <div>
       <div>
-        <button className="logout-btn" onClick={handleHome}>
-          <IoHomeOutline /> Home
-        </button>
+        {!mustChangePassword && (
+          <button className="logout-btn" onClick={handleHome}>
+            <IoHomeOutline /> Home
+          </button>
+        )}
       </div>
 
       <div className="dashboard-container">
         <PageHeader title={"Einstellungen"} />
+
+        {mustChangePassword && (
+          <p className="message">
+            Sie verwenden das Standardpasswort. Bitte ändern Sie es jetzt, um
+            fortzufahren.
+          </p>
+        )}
 
         <div className="pwd-change-section">
           <div className="form-section">

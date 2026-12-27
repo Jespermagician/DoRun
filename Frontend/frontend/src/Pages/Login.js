@@ -60,8 +60,14 @@ function Login() {
         localStorage.setItem("DoRunUserid", data.userid);
         setIsAuth(data.UserIsAuth)
         localStorage.setItem("DoRunToken", data.userIsAuth);
-        // setError(data.message)
-        navigate("/home");
+        const isAdmin = data.Role === 1 || data.Role === 2;
+        if (data.MustChangePassword) {
+          localStorage.setItem("DoRunMustChangePassword", "true");
+          navigate("/user-settings");
+        } else {
+          localStorage.removeItem("DoRunMustChangePassword");
+          navigate(isAdmin ? "/admin" : "/home");
+        }
       }
       else {
         // setError(data.message)
