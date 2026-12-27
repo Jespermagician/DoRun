@@ -108,6 +108,7 @@ const Dashboard = () => {
     localStorage.removeItem("DoRunToken")
     localStorage.removeItem("DoRunUserid");
     localStorage.removeItem("DoRunRole")
+    localStorage.removeItem("DoRunMustChangePassword");
     navigate("/");
   };
   const openSettings = () => {

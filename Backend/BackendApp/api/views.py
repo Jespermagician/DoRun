@@ -142,6 +142,7 @@ def cust_login(request):
             User_Data = {
                 "userid": userid,
                 "UserIsAuth": user.verified,
+                "MustChangePassword": user.must_change_password,
                 "message": message,
                 "Role": user.roleid,
             }
@@ -198,7 +199,12 @@ def resetUserPasswort(request):
         user = Users.objects.all().get(iduser=iduser)
         if pwd.CheckPassword(EnteredPwd=oldPwd_entry, salt=user.salt, password=user.password_hash) == False:
             return JsonResponse(status=401, data={"message":"Das alte Passwort ist falsch!"})
-        Status, Message = Users.SetJustPasswordWith_iduser(iduser, newPwd)
+        if newPwd == oldPwd_entry:
+            return JsonResponse(status=400, data={"message":"Das neue Passwort muss sich vom alten unterscheiden!"})
+        Status, Message = pwd.SetJustPasswordWith_iduser(iduser, newPwd)
+        if Status == 200:
+            user.must_change_password = False
+            user.save(update_fields=["must_change_password"])
     except:
         Status = 401
         Message = "Error, cant change password!"

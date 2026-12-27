@@ -59,6 +59,9 @@ Migrations live in `Backend/BackendApp/api/migrations/`:
 - `0002_default_data.py` — seeds roles `1/2/3` (Admin, Helfer, Laeufer) and the
   admin user. It uses `get_or_create`, so it is idempotent, and the admin email
   comes from `DORUN_ADMIN_EMAIL`.
+- `0003_admin_default_password.py` — gives the seeded admin the default
+  password `Admin123!` and requires changing it on first sign-in. An existing
+  admin password is left unchanged.
 
 > Existing databases created from `SQL-Files/` are adopted with
 > `migrate --fake-initial` — see section 8.

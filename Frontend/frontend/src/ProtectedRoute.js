@@ -7,9 +7,14 @@ import KmRecord from "./Pages/kmRecord";
 function ProtectedRoute({ children}) {
   const token = localStorage.getItem("DoRunToken"); // Prüfe Authentifizierung
   const userRole = localStorage.getItem("DoRunRole");
+  const mustChangePassword =
+    localStorage.getItem("DoRunMustChangePassword") === "true";
 
   if (!token) {
     return <Navigate to="/" />;
+  }
+  else if (mustChangePassword) {
+    return <Navigate to="/user-settings" />;
   }
   else if (userRole==="1" || userRole==="2") {
     if (children.type === Admin) {

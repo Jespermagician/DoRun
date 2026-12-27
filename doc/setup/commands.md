@@ -1,4 +1,9 @@
-# Useful Commands - this is a placeholder until the doc is finished
+# Useful Commands
+
+Current Docker commands: [Developer quickstart](development.md#everyday-commands).
+Full command reference: [Docker / Docker Compose setup](docker.md#6-commands).
+
+The commands below are for the legacy Windows setup.
 
 ## Activate env
 

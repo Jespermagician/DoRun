@@ -23,6 +23,7 @@ class Users(models.Model):
     kilometers = models.IntegerField(null=False, default=0)
     verified = models.BooleanField(default=False)
     logintrys = models.IntegerField(default=0)
+    must_change_password = models.BooleanField(default=False)
     
     def RegisterUser(first_name,last_name,email,password):
 

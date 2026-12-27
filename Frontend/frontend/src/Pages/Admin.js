@@ -1,6 +1,6 @@
 import "./Dashboard.css";
 import React, { useState, useEffect } from 'react';
-import { FaDoorOpen, FaMailBulk, FaRunning } from "react-icons/fa";
+import { FaDoorOpen, FaMailBulk, FaRunning, FaCog } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
 import StatsChart from '../Components/StatsChart';
 import UserList from '../Components/UserList';
@@ -159,6 +159,7 @@ const Admin = () => {
     localStorage.removeItem("DoRunToken")
     localStorage.removeItem("DoRunUserid");
     localStorage.removeItem("DoRunRole")
+    localStorage.removeItem("DoRunMustChangePassword");
     navigate("/");
   };
   
@@ -178,6 +179,9 @@ const Admin = () => {
         </button>
         <button className="goto-record-btn sendmails-btn " onClick={() => navigate("/km-record")}>
           {<FaRunning/>} Record KM
+        </button>
+        <button className="goto-record-btn sendmails-btn " onClick={() => navigate("/user-settings")}>
+          {<FaCog/>} Einstellungen
         </button>
       </div>
       <div className="dashboard-container">
